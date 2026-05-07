@@ -1,0 +1,14 @@
+{
+  "name": "claude-code-presentation",
+  "private": true,
+  "scripts": {
+    "dev": "slidev --open",
+    "build": "slidev build",
+    "export": "slidev export"
+  },
+  "devDependencies": {
+    "@slidev/cli": "^0.50.0",
+    "@slidev/theme-seriph": "*",
+    "playwright-chromium": "*"
+  }
+}
