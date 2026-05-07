@@ -2,7 +2,7 @@
 theme: seriph
 title: Claude Code
 info: |
-  Claude Code: what most devs are missing.
+  Claude Code: the basics.
   A 30-minute tour for developers.
 class: text-center
 highlighter: shiki
@@ -14,7 +14,7 @@ transition: slide-left
 
 # Claude Code
 
-### What most devs are missing
+### The basics
 
 <div class="pt-12">
   <span class="px-2 py-1 rounded bg-white bg-opacity-10 text-sm">
@@ -32,25 +32,6 @@ We'll cover the fundamentals first, then the features that change how you work.
 layout: default
 ---
 
-# What is Claude Code?
-
-- An **agentic coding assistant** — reads, writes, runs commands, navigates your repo
-- Available as: **CLI**, **VS Code / JetBrains** extensions, **desktop app**, **claude.ai/code**
-- Same Claude model under the hood — the wrapper is what makes it special:
-  - Tools (Read, Edit, Bash, Grep, Glob, Web, MCP…)
-  - Planning, memory, subagents, skills, hooks, plugins
-  - A real terminal, not a chat box
-
-<!--
-The chat-box experience and the agentic experience are very different.
-Once Claude can edit files and run your tests itself, the loop is no longer:
-"copy code → paste → fix → paste back". It just does the loop.
--->
-
----
-layout: default
----
-
 # Today's roadmap
 
 <div class="grid grid-cols-2 gap-4 text-sm">
@@ -61,7 +42,7 @@ layout: default
 1. Models — pick the right one
 2. Planning mode
 3. Context — what's actually in it
-4. Context as files (`@`, `!`)
+4. Context as files (`@`)
 5. Subagents
 
 </div>
@@ -73,13 +54,11 @@ layout: default
 6. Skills
 7. Plugins
 8. MCP servers
-9. Hooks & `settings.json`
-10. Memory
 
 **Wrap**
 
-11. Common mistakes
-12. Useful commands
+9. Common mistakes
+10. Useful commands
 
 </div>
 
@@ -133,113 +112,22 @@ layout: default
 /model              # interactive picker
 /model opus         # switch to Opus for this session
 /model sonnet       # back to Sonnet
+/model opusplan     # Opus for planning, Sonnet for execution
 ```
 
 - Switch mid-conversation — context survives the swap
 - Per-task choice: planning hard? Opus. Just patching? Haiku.
 - **Subagents can run on different models** than your main session
 
-<!-- DEMO: open a session, run /model, swap from Sonnet to Haiku, ask it to grep the repo. -->
+<v-click>
+
+**`opusplan` — best of both worlds:** deep reasoning in plan mode, fast execution everywhere else. To persist across sessions: `{ "model": "opusplan" }` in `~/.claude/settings.json`.
+
+</v-click>
 
 <!--
 Most teams pick a model once and forget it. Get in the habit of swapping per task.
--->
-
----
-layout: default
----
-
-# opusplan — best of both worlds
-
-**Opus for planning, Sonnet for execution. Automatic.**
-
-```bash
-/model opusplan          # sets it for the current session
-```
-
-To persist across all sessions, add to `~/.claude/settings.json`:
-
-```jsonc
-{ "model": "opusplan" }
-```
-
-- In **plan mode** → Opus (deep reasoning, where it matters)
-- Out of plan mode → Sonnet (fast, cheap execution)
-- One config, two-tier cost optimization
-
-<v-click>
-
-⚠️ `opusplan` runs Opus at the standard 200K context — not the 1M extended context.
-
-</v-click>
-
-<!--
-This is my favorite recent addition. Pair it with shift+tab on every non-trivial task
-and you get Opus-quality planning at roughly Sonnet-quality cost.
-
-Note: opusplan should appear in /model. If it doesn't on your version,
-set it in settings.json once and you're done.
--->
-
----
-layout: default
----
-
-# Effort levels
-
-Claude Code lets you control how hard the model thinks per task.
-
-| Level | When to use | Cost |
-|---|---|---|
-| `low` | Latency-sensitive, non-critical tasks | $ |
-| `medium` | Cost-conscious, trading some quality for speed | $$ |
-| `high` | Default for Sonnet 4.6 — most coding tasks | $$$ |
-| `xhigh` | Default for Opus 4.7 — best results for complex work | $$$$ |
-| `max` | Deepest reasoning, no spending constraint — use sparingly | $$$$$ |
-
-```bash
-/effort xhigh        # set for current session
-/effort              # interactive picker
-```
-
-Or in `~/.claude/settings.json`: `{ "effortLevel": "xhigh" }`
-
-<!--
-Effort is adaptive — routine tasks get cheap fast responses even at high effort.
-You only pay for what the model actually needs to think about.
-The biggest lever: Opus 4.7 users dropping from xhigh to high see a meaningful cost reduction with minimal quality loss for most tasks.
--->
-
----
-layout: default
----
-
-# ultrathink — one-turn deep reasoning
-
-`ultrathink` is a **keyword Claude Code recognizes in your prompt**. Add it to any message and the model reasons more deeply for that turn — without changing your session effort level.
-
-```
-ultrathink — what's the cleanest way to refactor this auth module?
-```
-
-```
-Review this migration for race conditions. ultrathink.
-```
-
-<v-click>
-
-**A few things worth knowing:**
-
-- `alwaysThinkingEnabled` in settings shows/hides the reasoning in the UI — it does **not** reduce cost
-- You're charged for thinking tokens even when collapsed
-- `ultrathink` ≠ a mode — it's a per-prompt signal; no `/ultrathink` command exists
-
-</v-click>
-
-<!--
-The practical use case: you're mid-session at high effort, but hit one gnarly problem.
-Drop ultrathink in that specific prompt instead of cranking up effort for the whole session.
-Targeted, one-turn, then back to normal.
+opusplan is my favorite recent addition — Opus quality planning at roughly Sonnet cost.
 -->
 
 ---
@@ -377,34 +265,6 @@ A 50-line `CLAUDE.md` is worth more than 500 lines of inline reminders.
 <!--
 This is the single highest-leverage change most teams can make.
 Without it, you're re-explaining your codebase every session. With it, Claude shows up oriented.
-
-But — and this is the part most teams get wrong on the second pass — don't dump everything in.
-CLAUDE.md is loaded into EVERY session. Every token there costs context and attention.
-If you're tempted to add an entire architecture doc, put it in docs/ and reference it from CLAUDE.md.
-Keep CLAUDE.md to: commands, house rules, and pointers to deeper docs.
--->
-
----
-layout: default
----
-
-# Managing the context window
-
-| Command | What it does |
-|---|---|
-| `/clear` | Wipe conversation, start fresh — use between unrelated tasks |
-| `/compact` | Summarize old turns to free up space |
-| `/memory` | Inspect / edit persisted memory |
-
-<v-click>
-
-**More context ≠ better results.** Noise dilutes attention. A focused 20-message session beats a 200-message megasession every time.
-
-</v-click>
-
-<!--
-If you've been chatting for an hour and switch to a new task — /clear.
-You're not "losing" anything; CLAUDE.md and memory persist. You're sharpening focus.
 -->
 
 ---
@@ -417,62 +277,31 @@ layout: section
 
 ---
 layout: default
+class: text-sm
 ---
 
 # Feature docs as durable context
 
 **The problem:** Claude rediscovers your architecture every session — re-grepping, re-reading, re-asking.
 
-**The fix:** write a markdown doc per complex feature, in your repo. Reference it with `@`.
-
-```
-docs/features/
-├── auth.md         # what it does, key files, how it flows, gotchas
-├── billing.md
-└── search.md
-```
+**The fix:** write a markdown doc per complex feature. Reference it with `@`.
 
 ```
 Add MFA to the login flow. @docs/features/auth.md
 ```
 
-- Lives next to the code, versioned with it
-- 10 minutes writing → every future session benefits
-- Bonus: humans onboarding to the codebase read it too
-
-<!--
-This is the highest-leverage habit most teams aren't doing.
-You're not just helping Claude — you're producing real architecture docs as a side effect.
--->
-
----
-layout: default
----
-
-# What goes in a feature doc
-
 ````markdown
 # Authentication
-
 **What it does:** session-based auth with MFA + OAuth.
-
 **Key files**
 - `src/auth/middleware.ts` — request-time auth check
 - `src/auth/jwt.ts` — token issuing & validation
-- `src/auth/oauth/` — provider integrations
-- `migrations/2024_*_sessions.sql` — schema
-
-**How it flows**
-1. Request hits middleware → JWT extracted
-2. JWT validated against rotating KMS key
-3. Session loaded, attached to req.user
-
 **Gotchas**
 - Sessions table is partitioned — queries MUST include user_id
 - OAuth refresh tokens NEVER logged
 ````
 
-> Treat it like an architecture doc for a brand-new engineer. That's exactly what Claude is, every session.
+> Lives next to the code, versioned with it. 10 minutes writing → every future session benefits. Humans onboarding read it too.
 
 <!-- DEMO: open docs/features/<something> in our repo, then ask Claude to make a related change with @. -->
 
@@ -570,9 +399,7 @@ layout: default
 
 # What a skill is
 
-- A **markdown file** with frontmatter that tells Claude *how* to do a specific thing
-- Triggered by a slash command (`/init`, `/review`) or by the model when relevant
-- Written by you, your team, or shipped with Claude Code
+A **markdown file** that tells Claude *how* to do a specific thing. Triggered by slash command or by the model when relevant.
 
 ```markdown
 ---
@@ -584,6 +411,10 @@ description: Deploy current branch to staging
 2. Build: `npm run build`
 3. ...
 ```
+
+**Authoring:** `/skill-creator` walks you through it, or drop a `.md` in `~/.claude/skills/`. Team-wide: commit to `.claude/skills/`.
+
+> If you find yourself writing the same paragraph of context twice, it's already a skill.
 
 <!--
 Think macros for Claude. Anything you've explained more than twice should be a skill.
@@ -607,27 +438,6 @@ layout: default
 <!--
 Every one of these you should run at least once on your repo.
 /simplify in particular is gold for cleaning up a long-lived branch.
--->
-
----
-layout: default
----
-
-# Authoring your own skills
-
-```bash
-/skill-creator
-```
-
-- Walks you through creating a new skill from scratch
-- Or: just drop a `.md` file in `~/.claude/skills/` with frontmatter
-- Team-wide skills: commit them to your repo's `.claude/skills/`
-
-> If you find yourself writing the same paragraph of context twice, it's already a skill.
-
-<!--
-Skills are the difference between "I have a smart assistant" and
-"I have a smart assistant that knows our team's conventions."
 -->
 
 ---
@@ -665,9 +475,9 @@ layout: default
 | Plugin | Why |
 |---|---|
 | **`feature-dev`** | Structured feature workflow: discovery → exploration → architecture → implementation → review |
-| **`superpowers`** | TDD enforcement, systematic debugging, plan-before-execute discipline *(more on this next)* |
+| **`superpowers`** | TDD enforcement, systematic debugging, plan-before-execute discipline |
 | **`code-review`** | Automated PR review using multiple specialized agents with confidence-based filtering |
-| **`typescript-lsp`** / **`python-lsp`** / etc. | Language server intelligence — type errors mid-edit *(more on this next)* |
+| **`typescript-lsp`** / **`python-lsp`** / etc. | Language server intelligence — type errors mid-edit *(more below)* |
 
 <!-- DEMO: open the plugin marketplace, show feature-dev. Mention this deck was built with it. -->
 
@@ -675,37 +485,6 @@ layout: default
 Meta moment: I built this deck using /feature-dev. It walked me through
 discovery, asked clarifying questions, designed the structure, then implemented.
 That's literally what plugins do for you.
--->
-
----
-layout: default
----
-
-# Superpowers — structured development discipline
-
-Community plugin by Jesse Vincent, accepted into the official Anthropic marketplace. Highly popular.
-
-```bash
-/plugin install superpowers@claude-plugins-official
-```
-
-**What it adds:**
-- **TDD enforcement** — RED → GREEN → REFACTOR cycles; Claude won't skip the failing test
-- **Systematic debugging** — root-cause analysis before fixes, not symptom-chasing
-- **Design brainstorming** — structured ideation phase before implementation
-- **Plan-before-execute** — Claude proposes changes, you review, then it implements
-
-<v-click>
-
-**vs. `feature-dev`:** feature-dev analyzes your codebase and generates architecture blueprints. Superpowers prescribes *how* to develop — discipline over discovery. Use both.
-
-</v-click>
-
-<!--
-The token efficiency case: by eliminating guesswork and correction cycles,
-structured workflows can meaningfully reduce token usage on large refactors.
-Caveat: methodology-heavy — best for developers comfortable with structured processes like TDD.
-Less suited for quick prototyping.
 -->
 
 ---
@@ -736,7 +515,6 @@ class: text-sm
 <!--
 The key difference from Superpowers: feature-dev pauses at decision points and waits for you.
 It's a collaborator. Superpowers is a methodology enforcer.
-Use feature-dev when you want human-in-the-loop architecture guidance.
 -->
 
 ---
@@ -750,7 +528,7 @@ Pair planning mode with a living spec file for every non-trivial feature.
 **The workflow:**
 
 ```
-docs/specs/my-feature.md          ← active spec (written in plan mode)
+docs/specs/my-feature.md           ← active spec (written in plan mode)
 docs/specs/completed/my-feature.md ← done, stays as referenceable context
 ```
 
@@ -771,11 +549,6 @@ Reference a completed spec anytime: `@docs/specs/completed/my-feature.md`
 The big idea: a spec is written once in plan mode, lives through implementation as a running log,
 and then becomes a permanent piece of context Claude can pull on future related work.
 It's not throwaway scaffolding — it's a durable record of how the feature was built and why.
-
-Key rules from spec-instructions.md:
-- Contracts > Code (link to files, don't paste)
-- No snippet over 40 lines
-- Every spec follows the same template → Claude knows exactly where to look
 -->
 
 ---
@@ -801,12 +574,6 @@ By default Claude reads files as text. LSP plugins connect it to a real language
 ```
 
 > Without LSP: Claude edits → tests fail → Claude fixes. With LSP: Claude edits → language server flags the error → Claude fixes in the same turn.
-
-<!--
-The best way to explain the value: it turns Claude from a very smart text editor into
-something that understands your code semantically. It knows the method signature changed.
-It knows that import doesn't exist. It catches this before you ever run a test.
--->
 
 ---
 layout: section
@@ -847,113 +614,7 @@ Don't paste a Sentry stack trace — let it fetch the trace itself with full con
 layout: section
 ---
 
-# 9. Hooks & settings.json
-
-## Make Claude follow your rules
-
----
-layout: default
----
-
-# settings.json — the control panel
-
-Lives at `~/.claude/settings.json` (global) and `.claude/settings.json` (per-project).
-
-Configures:
-
-- **Permissions** — what tools/commands auto-allow vs prompt
-- **Environment variables** — passed to every shell command
-- **Hooks** — code that runs at specific events
-- **Model defaults** — pin a model, set defaults
-
-```bash
-/update-config       # edit it safely
-```
-
-<!--
-Most people never touch settings.json. That's a missed opportunity —
-it's how you bake your team's rules into every session.
--->
-
----
-layout: default
----
-
-# Hooks — automate your workflow
-
-| Event | Fires when… |
-|---|---|
-| `PreToolUse` | Before Claude runs a tool — can block it |
-| `PostToolUse` | After a tool runs — react to the result |
-| `UserPromptSubmit` | When you submit a prompt — can rewrite/inject |
-| `Stop` | When Claude finishes — run cleanup, notify |
-
-**Examples:**
-
-```jsonc
-// PostToolUse: auto-format every Edit
-{ "matcher": "Edit", "command": "prettier --write $FILE" }
-
-// PreToolUse: block git push to main
-{ "matcher": "Bash", "command": "block-if-pushing-to-main.sh" }
-```
-
-<!--
-Hooks are how you get things to "just happen" — formatting, linting,
-notifications when long-running tasks complete.
--->
-
----
-layout: section
----
-
-# 10. Memory
-
-## Cross-session context
-
----
-layout: default
----
-
-# Auto-memory: four types
-
-| Type | Holds |
-|---|---|
-| **user** | Who you are — role, expertise, preferences |
-| **feedback** | "Don't do X" / "yes keep doing Y" with the *why* |
-| **project** | Goals, deadlines, decisions, ongoing initiatives |
-| **reference** | "Bugs are tracked in Linear project FOO" |
-
-Stored under `~/.claude/projects/<dir>/memory/` — one file per memory, plus a `MEMORY.md` index.
-
-<!--
-Memory is per-project, not global. Each working directory gets its own brain.
-That's why project context doesn't leak between repos.
--->
-
----
-layout: default
----
-
-# How it works in practice
-
-- Claude **decides what to save** as you talk — silent, automatic
-- You can force it: *"Remember that we always use Yarn, not npm."*
-- You can clear it: *"Forget the Yarn rule."*
-- Index file (`MEMORY.md`) is auto-loaded into every session
-
-> Don't bloat memory with code conventions — those belong in `CLAUDE.md`. Memory is for things you *can't* derive from the repo.
-
-<!--
-The split: CLAUDE.md = facts about the codebase. Memory = facts about you and the work.
-Keep them separate and both stay useful.
--->
-
----
-layout: section
----
-
-# 11. Common Mistakes
+# 9. Common Mistakes
 
 ## What I see most
 
@@ -961,94 +622,43 @@ layout: section
 layout: default
 ---
 
-# 🚨 Direct: model selection
+# Top 3 mistakes
 
-**Mistake:** Using Opus for everything.
+**1. Using Opus for everything**
+Opus is ~5x the cost of Sonnet. Sonnet handles the vast majority of real coding work. Haiku for grunt work (renames, lookups, summaries). Fix: Sonnet by default.
 
-- Opus is ~5x the cost of Sonnet
-- Sonnet handles the vast majority of real coding work just fine — it's not a fallback
-- For grunt work (renames, file lookups, summaries), **Haiku is fine**
+**2. Skipping plan mode**
+"Add a feature that does X" → Claude immediately starts editing 8 files → 5 minutes later you realize the wrong abstraction. Fix: `shift+tab` for anything multi-file. Read the plan. *Then* go.
 
-**Fix:** Sonnet by default. Opus only when you're genuinely stuck on hard reasoning.
-
-<!--
-This is the single biggest team-wide cost mistake.
-Most "I need Opus" instincts are habit, not requirement.
--->
-
----
-layout: default
----
-
-# 🚨 Direct: skipping plan mode
-
-**Mistake:** "Add a feature that does X" → Claude immediately starts editing 8 files.
-
-- 5 minutes later you realize the wrong abstraction
-- Now you're untangling instead of building
-
-**Fix:** `shift+tab` for anything multi-file. Read the plan. *Then* go.
-
----
-layout: default
----
-
-# 🚨 Direct: no LSP plugin for your language
-
-**Mistake:** Claude edits TypeScript (or Python, Ruby, Go…) without a language server — it's working blind.
-
-- Type errors only surface when you run the build
-- Wrong method signatures, renamed symbols, missing imports — Claude can't see any of it
-- The "edit → fail → fix" loop runs 2–3x longer than it needs to
-
-**Fix:** Install the LSP plugin for your language once and forget it.
-
+**3. No LSP plugin for your language**
+Without it Claude edits TypeScript / Python / Go as text. Type errors only surface when you run the build. The edit → fail → fix loop runs 2–3x longer.
 ```bash
 /plugin install typescript-lsp@claude-plugins-official
-/plugin install python-lsp@claude-plugins-official
 ```
 
 ---
 layout: default
 ---
 
-# 💡 Tips worth knowing
+# Tips worth knowing
 
-- **`/rewind`** — something went wrong? Roll back to a checkpoint before the bad attempt and re-prompt. Faster than trying to correct a messy context.
+- **`/rewind`** — something went wrong? Roll back to a checkpoint and re-prompt. Faster than trying to correct a messy context.
 - **Build the verification loop in upfront** — *"implement X, then run the tests and fix any failures"* beats discovering failures yourself after Claude is done.
 - **One step at a time** — ask for step 1, review it, then step 2. Claude goes off-rails less when it isn't trying to implement an entire feature at once.
 - **`/clear` between unrelated tasks** — don't let one task's context muddy the next.
 - **Don't auto-accept giant diffs** — read them, especially refactors.
+- Ask "what do you recommend?" — Claude will give a real opinion. Push back when its plan is wrong. **The best Claude users argue with it.**
 
 <!--
 /rewind is the most underused command. Most people spend 20 minutes trying to correct a failed attempt
 when they should just rewind and re-prompt with what they learned.
-
-The verification loop tip is huge — it shifts Claude from "I think I'm done" to "I verified I'm done."
--->
-
----
-layout: default
----
-
-# 💡 Tips: collaborate, don't dictate
-
-- Ask "what do you recommend?" — Claude will give a real opinion
-- Push back when its plan is wrong — it'll defend or revise
-- Treat it like a senior engineer, not a code generator
-
-> The best Claude users argue with it.
-
-<!--
-The people getting the most out of Claude treat the conversation as a
-real design discussion. The people getting the least treat it as autocomplete.
 -->
 
 ---
 layout: section
 ---
 
-# 12. Useful Commands
+# 10. Useful Commands
 
 ## Cheatsheet
 
@@ -1056,41 +666,26 @@ layout: section
 layout: default
 ---
 
-# Slash commands you'll use weekly
+# Commands & shortcuts
 
 ```
 /init             generate CLAUDE.md
 /clear            wipe context, fresh start
 /compact          summarize old turns
-/memory           inspect / edit memory
 /plan             toggle plan mode (or shift+tab)
 /model            switch model
 /review           review current branch / PR
+/rewind           roll back to a previous checkpoint
 /help             list everything
 /plugin           browse plugins
 ```
 
----
-layout: default
----
-
-# Inline shortcuts
-
-```
-@path/to/file              attach a file (lazy, cached)
-@src/                      attach a directory
-```
-
-**Keyboard:**
-
+**Keyboard & inline:**
 - `shift+tab` → toggle plan mode
-- `ctrl+r` → expand previous tool call (see what Claude did)
+- `@path/to/file` → attach a file (lazy, cached)
+- `ctrl+r` → expand previous tool call
 - `esc` → interrupt Claude
 - `up/down` → recall previous prompts
-
-<!--
-Memorize shift+tab and @. Those two will change your life more than any other features.
--->
 
 ---
 layout: center
